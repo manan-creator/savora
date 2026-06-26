@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savora · the menu, brought to life</title>
+  <meta name="description" content="Savora is a restaurant ordering experience: browse a living menu, scan your table to order, and ask AI anything about a dish." />
+
+  <!-- Tailwind Play CDN (prototype only, not for production) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Phosphor icon library (allowed icon family) -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+
+  <!-- Fonts: Playfair Display (display) + Manrope (UI/body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Manrope', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper:   '#f7f3ea',
+            panel:   '#f1ebdd',
+            ink:     '#1b2a20',
+            body:    '#48564c',
+            forest:  '#173026',
+            forest2: '#1f3a2d',
+            clay:    '#c15a3c',
+            claybtn: '#b14a2c',
+            line:    'rgba(27,42,32,0.12)',
+          },
+          maxWidth: { content: '1240px' },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body { background: #f7f3ea; }
+    ::selection { background: #c15a3c; color: #fff; }
+
+    /* Scroll-reveal: motivated by hierarchy (content enters in reading order) */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    .float { animation: floaty 5s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .float { animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    .img-fallback { background: linear-gradient(135deg, #1f3a2d 0%, #c15a3c 120%); }
+    .underline-grow { background-image: linear-gradient(#c15a3c,#c15a3c); background-size: 0% 2px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .4s ease; }
+    a.underline-grow:hover { background-size: 100% 2px; }
+  </style>
+</head>
+
+<body class="font-sans text-body antialiased">
+
+  <!-- ============ NAV ============ -->
+  <header class="sticky top-0 z-50 bg-paper/85 backdrop-blur-md border-b border-line">
+    <nav class="mx-auto max-w-content h-[68px] px-5 sm:px-8 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-forest text-paper">
+          <i class="ph ph-fork-knife text-[17px]"></i>
+        </span>
+        <span class="font-display text-2xl font-700 text-ink tracking-tight">Savora</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-9 text-[15px] font-500 text-body">
+        <a href="#menu" class="underline-grow pb-1 hover:text-ink transition-colors">Menu</a>
+        <a href="#scan" class="underline-grow pb-1 hover:text-ink transition-colors">Scan to order</a>
+        <a href="#ai" class="underline-grow pb-1 hover:text-ink transition-colors">Ask AI</a>
+        <a href="#story" class="underline-grow pb-1 hover:text-ink transition-colors">For restaurants</a>
+      </div>
+
+      <a href="#order" class="inline-flex items-center gap-2 rounded-full bg-claybtn px-5 py-2.5 text-[14px] font-600 text-white transition-transform active:scale-[0.97] hover:bg-clay">
+        Start an order
+        <i class="ph ph-arrow-right text-[15px]"></i>
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="mx-auto max-w-content px-5 sm:px-8 pt-12 md:pt-20 pb-16 md:pb-24">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Copy -->
+        <div class="lg:col-span-6 reveal">
+          <p class="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3.5 py-1.5 text-[12.5px] font-600 tracking-wide text-forest2 uppercase">
+            <i class="ph ph-sparkle text-clay"></i> The menu, brought to life
+          </p>
+
+          <h1 class="mt-6 font-display text-[2.7rem] leading-[1.05] sm:text-6xl lg:text-[4rem] lg:leading-[1.02] font-700 text-ink tracking-tight">
+            See every dish<br class="hidden sm:block" /> before you order.
+          </h1>
+
+          <p class="mt-6 max-w-[34ch] text-[1.075rem] leading-relaxed text-body">
+            Browse a living menu, scan your table to order, and ask our AI anything about a dish. No app to download.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a href="#order" class="inline-flex items-center gap-2 rounded-full bg-claybtn px-6 py-3.5 text-[15px] font-600 text-white shadow-[0_14px_30px_-12px_rgba(177,74,44,0.7)] transition-transform active:scale-[0.97] hover:bg-clay">
+              Start an order <i class="ph ph-arrow-right"></i>
+            </a>
+            <a href="#scan" class="inline-flex items-center gap-2 rounded-full border border-ink/15 px-6 py-3.5 text-[15px] font-600 text-ink transition-colors hover:bg-panel">
+              <i class="ph ph-play-circle text-clay text-[18px]"></i> See how it works
+            </a>
+          </div>
+
+          <div class="mt-9 flex items-center gap-6 text-[13.5px] text-body/90">
+            <span class="flex items-center gap-1.5"><i class="ph ph-qr-code text-forest2"></i> Scan &amp; order</span>
+            <span class="flex items-center gap-1.5"><i class="ph ph-leaf text-forest2"></i> Allergen-aware</span>
+            <span class="flex items-center gap-1.5"><i class="ph ph-translate text-forest2"></i> Any language</span>
+          </div>
+        </div>
+
+        <!-- Asset -->
+        <div class="lg:col-span-6 reveal">
+          <div class="relative">
+            <div class="img-fallback overflow-hidden rounded-[28px] shadow-[0_40px_80px_-40px_rgba(23,48,38,0.55)] aspect-[4/5] sm:aspect-[5/5] lg:aspect-[4/4.4]">
+              <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1100&q=80"
+                   onerror="this.onerror=null;this.src='https://picsum.photos/seed/savora-hero/1100/1300'"
+                   alt="A warm plated dish on a restaurant table" class="h-full w-full object-cover" />
+            </div>
+
+            <!-- Floating AI chip -->
+            <div class="float absolute -left-3 sm:-left-6 bottom-10 w-[225px] rounded-2xl bg-white/95 backdrop-blur p-4 shadow-[0_20px_45px_-20px_rgba(23,48,38,0.6)] border border-white">
+              <div class="flex items-center gap-2 text-[12px] font-600 text-forest2">
+                <span class="grid h-6 w-6 place-items-center rounded-full bg-forest text-paper"><i class="ph ph-sparkle text-[13px]"></i></span>
+                Ask Savora
+              </div>
+              <p class="mt-2 text-[13.5px] leading-snug text-ink">“Which of these is the chef’s favorite, and is it spicy?”</p>
+            </div>
+
+            <!-- Floating price tag -->
+            <div class="absolute -right-2 sm:-right-5 top-8 rounded-2xl bg-clay px-4 py-3 text-white shadow-[0_18px_40px_-18px_rgba(177,74,44,0.85)]">
+              <p class="text-[11px] uppercase tracking-wide opacity-90">Tonight</p>
+              <p class="font-display text-xl font-600 leading-none mt-0.5">Wood-fired</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRUST ROW ============ -->
+    <section class="border-y border-line bg-panel/60">
+      <div class="mx-auto max-w-content px-5 sm:px-8 py-8 flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-10">
+        <p class="text-[13px] font-600 uppercase tracking-[0.14em] text-body/80 shrink-0">Now serving at</p>
+        <div class="flex flex-wrap items-center gap-x-9 gap-y-5">
+          <!-- Invented brand monograms (logo-only) -->
+          <span class="flex items-center gap-2.5 text-ink/75"><span class="grid h-7 w-7 place-items-center rounded-full border border-ink/25 font-display font-700 text-[13px]">H</span><span class="font-display text-lg">Hearth &amp; Vine</span></span>
+          <span class="flex items-center gap-2.5 text-ink/75"><span class="grid h-7 w-7 place-items-center rounded-full border border-ink/25 font-display font-700 text-[13px]">M</span><span class="font-display text-lg">Marisol</span></span>
+          <span class="flex items-center gap-2.5 text-ink/75"><span class="grid h-7 w-7 place-items-center rounded-full border border-ink/25 font-display font-700 text-[13px]">K</span><span class="font-display text-lg">Koto Izakaya</span></span>
+          <span class="flex items-center gap-2.5 text-ink/75"><span class="grid h-7 w-7 place-items-center rounded-full border border-ink/25 font-display font-700 text-[13px]">O</span><span class="font-display text-lg">Olive &amp; Ash</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURE 1: SEE THE MENU (image left / text right) ============ -->
+    <section id="story" class="mx-auto max-w-content px-5 sm:px-8 py-20 md:py-28">
+      <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+        <div class="reveal order-2 lg:order-1">
+          <div class="img-fallback overflow-hidden rounded-3xl aspect-[5/4] shadow-[0_30px_70px_-40px_rgba(23,48,38,0.5)]">
+            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1100&q=80"
+                 onerror="this.onerror=null;this.src='https://picsum.photos/seed/savora-menu/1100/880'"
+                 alt="A spread of plated dishes on a dining table" class="h-full w-full object-cover" />
+          </div>
+        </div>
+        <div class="reveal order-1 lg:order-2">
+          <h2 class="font-display text-4xl md:text-5xl font-700 text-ink leading-[1.06] tracking-tight">
+            A menu that looks as good as it tastes.
+          </h2>
+          <p class="mt-5 max-w-[48ch] text-[1.05rem] leading-relaxed text-body">
+            Every dish shows up with a real photo, a clear price, and the details that matter. Guests browse, filter by what they’re craving, and add to the table in a tap.
+          </p>
+          <ul class="mt-8 space-y-4">
+            <li class="flex gap-3.5"><i class="ph ph-image-square text-clay text-[22px] mt-0.5"></i><span><span class="font-600 text-ink">Photos for every plate.</span> No more guessing what arrives.</span></li>
+            <li class="flex gap-3.5"><i class="ph ph-leaf text-clay text-[22px] mt-0.5"></i><span><span class="font-600 text-ink">Dietary filters.</span> Vegetarian, gluten-free, nut-free, in one tap.</span></li>
+            <li class="flex gap-3.5"><i class="ph ph-clock text-clay text-[22px] mt-0.5"></i><span><span class="font-600 text-ink">Live availability.</span> Sold-out dishes hide themselves.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURE 2: SCAN TO ORDER (text left / steps right) ============ -->
+    <section id="scan" class="bg-forest text-paper">
+      <div class="mx-auto max-w-content px-5 sm:px-8 py-20 md:py-28">
+        <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div class="reveal">
+            <p class="text-[12.5px] font-600 uppercase tracking-[0.18em] text-clay/90">Scan to order</p>
+            <h2 class="mt-4 font-display text-4xl md:text-5xl font-700 leading-[1.06] tracking-tight">
+              From sitting down to ordering in seconds.
+            </h2>
+            <p class="mt-5 max-w-[46ch] text-[1.05rem] leading-relaxed text-paper/75">
+              Each table has its own code. Guests scan, the menu opens, and the order lands straight in the kitchen. No waiting to flag someone down.
+            </p>
+            <a href="#order" class="mt-8 inline-flex items-center gap-2 rounded-full bg-clay px-6 py-3.5 text-[15px] font-600 text-white transition-transform active:scale-[0.97] hover:bg-claybtn">
+              Try a table demo <i class="ph ph-arrow-right"></i>
+            </a>
+          </div>
+
+          <!-- Steps card -->
+          <div class="reveal grid sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-forest2 p-6 border border-white/10">
+              <div class="grid h-11 w-11 place-items-center rounded-xl bg-paper/10"><i class="ph ph-qr-code text-clay text-2xl"></i></div>
+              <p class="mt-4 font-display text-xl font-600">Scan the code</p>
+              <p class="mt-1.5 text-[14.5px] leading-snug text-paper/65">Point a phone camera at the table tag. The menu opens instantly.</p>
+            </div>
+            <div class="rounded-2xl bg-forest2 p-6 border border-white/10 sm:translate-y-6">
+              <div class="grid h-11 w-11 place-items-center rounded-xl bg-paper/10"><i class="ph ph-hand-pointing text-clay text-2xl"></i></div>
+              <p class="mt-4 font-display text-xl font-600">Build the table</p>
+              <p class="mt-1.5 text-[14.5px] leading-snug text-paper/65">Everyone adds to one shared order from their own seat.</p>
+            </div>
+            <div class="rounded-2xl bg-forest2 p-6 border border-white/10">
+              <div class="grid h-11 w-11 place-items-center rounded-xl bg-paper/10"><i class="ph ph-fire text-clay text-2xl"></i></div>
+              <p class="mt-4 font-display text-xl font-600">Straight to the pass</p>
+              <p class="mt-1.5 text-[14.5px] leading-snug text-paper/65">Tickets print in the kitchen the moment they’re placed.</p>
+            </div>
+            <div class="rounded-2xl bg-forest2 p-6 border border-white/10 sm:translate-y-6">
+              <div class="grid h-11 w-11 place-items-center rounded-xl bg-paper/10"><i class="ph ph-credit-card text-clay text-2xl"></i></div>
+              <p class="mt-4 font-display text-xl font-600">Split &amp; pay</p>
+              <p class="mt-1.5 text-[14.5px] leading-snug text-paper/65">Settle the bill together or each pay your own share.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURE 3: ASK AI (centered chat band) ============ -->
+    <section id="ai" class="mx-auto max-w-content px-5 sm:px-8 py-20 md:py-28">
+      <div class="max-w-2xl mx-auto text-center reveal">
+        <p class="text-[12.5px] font-600 uppercase tracking-[0.18em] text-clay">Ask the menu anything</p>
+        <h2 class="mt-4 font-display text-4xl md:text-5xl font-700 text-ink leading-[1.06] tracking-tight">
+          A waiter’s knowledge, on every table.
+        </h2>
+        <p class="mt-5 text-[1.05rem] leading-relaxed text-body">
+          Savora knows every ingredient, every allergen, and what pairs with what. Guests just ask, in plain words, in any language.
+        </p>
+      </div>
+
+      <!-- Chat mock -->
+      <div class="reveal mt-12 max-w-2xl mx-auto rounded-3xl bg-white border border-line p-5 sm:p-7 shadow-[0_30px_70px_-45px_rgba(23,48,38,0.5)]">
+        <div class="flex items-center gap-2.5 pb-4 border-b border-line">
+          <span class="grid h-8 w-8 place-items-center rounded-full bg-forest text-paper"><i class="ph ph-sparkle text-[15px]"></i></span>
+          <span class="font-600 text-ink">Savora Assistant</span>
+          <span class="ml-auto flex items-center gap-1.5 text-[12.5px] text-forest2"><span class="h-1.5 w-1.5 rounded-full bg-forest2"></span>Online</span>
+        </div>
+
+        <div class="space-y-4 pt-5">
+          <div class="flex justify-end">
+            <p class="max-w-[80%] rounded-2xl rounded-br-md bg-panel px-4 py-3 text-[14.5px] text-ink">Does the truffle tagliatelle have nuts? And what wine goes with it?</p>
+          </div>
+          <div class="flex gap-2.5">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-forest text-paper"><i class="ph ph-sparkle text-[14px]"></i></span>
+            <div class="max-w-[82%] rounded-2xl rounded-bl-md bg-forest text-paper px-4 py-3 text-[14.5px] leading-relaxed">
+              No nuts in the tagliatelle. It’s made with egg pasta, so not gluten-free. For wine, the house Barbera is a lovely match, earthy enough to hold the truffle.
+              <span class="mt-2.5 flex flex-wrap gap-2">
+                <span class="rounded-full bg-paper/10 px-2.5 py-1 text-[12px]">Nut-free</span>
+                <span class="rounded-full bg-paper/10 px-2.5 py-1 text-[12px]">Contains gluten</span>
+                <span class="rounded-full bg-clay px-2.5 py-1 text-[12px]">Pairs: Barbera</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center gap-2 rounded-full border border-line bg-panel/60 px-4 py-2.5">
+          <input type="text" placeholder="Ask about a dish, an allergy, a pairing…" class="flex-1 bg-transparent text-[14.5px] text-ink placeholder:text-body/60 outline-none" aria-label="Ask the menu assistant" />
+          <button class="grid h-9 w-9 place-items-center rounded-full bg-claybtn text-white transition-transform active:scale-95 hover:bg-clay" aria-label="Send">
+            <i class="ph ph-paper-plane-right text-[16px]"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MENU PREVIEW (bento grid) ============ -->
+    <section id="menu" class="bg-panel/50 border-y border-line">
+      <div class="mx-auto max-w-content px-5 sm:px-8 py-20 md:py-28">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 reveal">
+          <h2 class="font-display text-4xl md:text-5xl font-700 text-ink leading-[1.06] tracking-tight max-w-[16ch]">
+            Tonight’s menu, the way guests see it.
+          </h2>
+          <a href="#order" class="underline-grow pb-1 inline-flex items-center gap-2 text-[15px] font-600 text-clay self-start sm:self-auto">
+            Open the full menu <i class="ph ph-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="mt-12 grid gap-5 md:grid-cols-3">
+          <!-- Feature dish (spans 2 cols on desktop) -->
+          <article class="md:col-span-2 reveal group overflow-hidden rounded-3xl bg-white border border-line shadow-[0_24px_60px_-45px_rgba(23,48,38,0.5)]">
+            <div class="grid sm:grid-cols-2">
+              <div class="img-fallback aspect-[4/3] sm:aspect-auto overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=80"
+                     onerror="this.onerror=null;this.src='https://picsum.photos/seed/savora-pasta/900/700'"
+                     alt="Truffle tagliatelle pasta" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+              </div>
+              <div class="p-6 sm:p-7 flex flex-col">
+                <div class="flex items-center gap-2 text-[12px] font-600 text-forest2">
+                  <span class="rounded-full bg-forest/10 px-2.5 py-1">Chef’s pick</span>
+                  <span class="rounded-full bg-clay/10 text-clay px-2.5 py-1">Nut-free</span>
+                </div>
+                <h3 class="mt-4 font-display text-2xl font-600 text-ink">Truffle Tagliatelle</h3>
+                <p class="mt-2 text-[14.5px] leading-relaxed text-body">Hand-cut egg pasta, black winter truffle, aged parmesan, a whisper of butter.</p>
+                <div class="mt-auto pt-5 flex items-center justify-between">
+                  <span class="font-display text-2xl font-600 text-ink">$28</span>
+                  <button class="inline-flex items-center gap-1.5 rounded-full bg-claybtn px-4 py-2 text-[13.5px] font-600 text-white transition-transform active:scale-95 hover:bg-clay"><i class="ph ph-plus"></i> Add</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Dish card -->
+          <article class="reveal group overflow-hidden rounded-3xl bg-white border border-line shadow-[0_24px_60px_-45px_rgba(23,48,38,0.5)]">
+            <div class="img-fallback aspect-[16/10] overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+                   onerror="this.onerror=null;this.src='https://picsum.photos/seed/savora-bowl/800/500'"
+                   alt="Charred greens harvest bowl" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-2 text-[12px] font-600">
+                <span class="rounded-full bg-forest/10 text-forest2 px-2.5 py-1">Vegan</span>
+              </div>
+              <h3 class="mt-3 font-display text-xl font-600 text-ink">Charred Harvest Bowl</h3>
+              <p class="mt-1.5 text-[14px] leading-relaxed text-body">Smoked grains, roasted roots, tahini, pomegranate.</p>
+              <div class="mt-5 flex items-center justify-between">
+                <span class="font-display text-xl font-600 text-ink">$19</span>
+                <button class="inline-flex items-center gap-1.5 rounded-full bg-panel px-4 py-2 text-[13.5px] font-600 text-ink transition-colors hover:bg-ink/5"><i class="ph ph-plus"></i> Add</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Dish card -->
+          <article class="reveal group overflow-hidden rounded-3xl bg-white border border-line shadow-[0_24px_60px_-45px_rgba(23,48,38,0.5)]">
+            <div class="img-fallback aspect-[16/10] overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80"
+                   onerror="this.onerror=null;this.src='https://picsum.photos/seed/savora-pizza/800/500'"
+                   alt="Wood-fired margherita pizza" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-2 text-[12px] font-600">
+                <span class="rounded-full bg-clay/10 text-clay px-2.5 py-1">Wood-fired</span>
+              </div>
+              <h3 class="mt-3 font-display text-xl font-600 text-ink">Margherita di Bufala</h3>
+              <p class="mt-1.5 text-[14px] leading-relaxed text-body">San Marzano, buffalo mozzarella, basil, 60-second bake.</p>
+              <div class="mt-5 flex items-center justify-between">
+                <span class="font-display text-xl font-600 text-ink">$16</span>
+                <button class="inline-flex items-center gap-1.5 rounded-full bg-panel px-4 py-2 text-[13.5px] font-600 text-ink transition-colors hover:bg-ink/5"><i class="ph ph-plus"></i> Add</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Dessert card (spans 2 on desktop for rhythm) -->
+          <article class="md:col-span-1 reveal group overflow-hidden rounded-3xl bg-white border border-line shadow-[0_24px_60px_-45px_rgba(23,48,38,0.5)]">
+            <div class="img-fallback aspect-[16/10] overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=80"
+                   onerror="this.onerror=null;this.src='https://picsum.photos/seed/savora-dessert/800/500'"
+                   alt="Salted caramel dessert" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-2 text-[12px] font-600">
+                <span class="rounded-full bg-forest/10 text-forest2 px-2.5 py-1">Gluten-free</span>
+              </div>
+              <h3 class="mt-3 font-display text-xl font-600 text-ink">Burnt Honey Custard</h3>
+              <p class="mt-1.5 text-[14px] leading-relaxed text-body">Slow-set custard, salted honey, toasted seeds.</p>
+              <div class="mt-5 flex items-center justify-between">
+                <span class="font-display text-xl font-600 text-ink">$12</span>
+                <button class="inline-flex items-center gap-1.5 rounded-full bg-panel px-4 py-2 text-[13.5px] font-600 text-ink transition-colors hover:bg-ink/5"><i class="ph ph-plus"></i> Add</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Running total strip (spans 2) -->
+          <div class="md:col-span-2 reveal rounded-3xl bg-forest text-paper p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div>
+              <p class="text-[12.5px] uppercase tracking-[0.16em] text-clay/90 font-600">Your table</p>
+              <p class="mt-2 font-display text-2xl font-600">3 dishes &middot; ready in ~18 min</p>
+              <p class="mt-1 text-[14.5px] text-paper/65">Truffle Tagliatelle, Harvest Bowl, Burnt Honey Custard</p>
+            </div>
+            <div class="flex items-center gap-5 sm:flex-col sm:items-end">
+              <span class="font-display text-3xl font-700">$59</span>
+              <a href="#order" class="inline-flex items-center gap-2 rounded-full bg-clay px-5 py-3 text-[14.5px] font-600 text-white transition-transform active:scale-[0.97] hover:bg-claybtn">Send to kitchen <i class="ph ph-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTIMONIAL ============ -->
+    <section class="mx-auto max-w-content px-5 sm:px-8 py-20 md:py-28">
+      <figure class="max-w-3xl mx-auto text-center reveal">
+        <div class="flex justify-center gap-1 text-clay text-lg" aria-hidden="true">
+          <i class="ph ph-star-fill"></i><i class="ph ph-star-fill"></i><i class="ph ph-star-fill"></i><i class="ph ph-star-fill"></i><i class="ph ph-star-fill"></i>
+        </div>
+        <blockquote class="mt-6 font-display text-2xl sm:text-3xl leading-[1.32] text-ink">
+          “Our tables turn faster and guests order more, because the menu finally sells itself. The AI answers the questions my staff used to run back and forth for.”
+        </blockquote>
+        <figcaption class="mt-7 flex items-center justify-center gap-3 text-[14.5px]">
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-forest text-paper font-display font-700">M</span>
+          <span class="text-left">
+            <span class="block font-600 text-ink">Marisol Vega</span>
+            <span class="block text-body">Owner, Hearth &amp; Vine</span>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ FINAL CTA ============ -->
+    <section id="order" class="mx-auto max-w-content px-5 sm:px-8 pb-24">
+      <div class="reveal relative overflow-hidden rounded-[32px] bg-forest text-paper px-7 sm:px-14 py-16 md:py-20">
+        <div class="img-fallback absolute inset-0 opacity-20">
+          <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80"
+               onerror="this.onerror=null;this.src='https://picsum.photos/seed/savora-room/1400/700'"
+               alt="" class="h-full w-full object-cover" />
+        </div>
+        <div class="relative max-w-2xl">
+          <h2 class="font-display text-4xl md:text-[3.25rem] font-700 leading-[1.04] tracking-tight">
+            Show your menu the way it deserves.
+          </h2>
+          <p class="mt-5 max-w-[44ch] text-[1.1rem] leading-relaxed text-paper/75">
+            Set up your first table in an afternoon. We’ll bring your dishes to life with photos, allergens, and an AI that knows your kitchen.
+          </p>
+          <form class="mt-9 flex flex-col sm:flex-row gap-3 max-w-lg" onsubmit="return false;">
+            <input type="email" required placeholder="you@restaurant.com" aria-label="Your email"
+                   class="flex-1 rounded-full bg-paper px-5 py-3.5 text-[15px] text-ink placeholder:text-body/60 outline-none focus:ring-2 focus:ring-clay" />
+            <button class="rounded-full bg-clay px-7 py-3.5 text-[15px] font-600 text-white transition-transform active:scale-[0.97] hover:bg-claybtn whitespace-nowrap">
+              Start an order
+            </button>
+          </form>
+          <p class="mt-3.5 text-[13px] text-paper/55">A demo prototype. No card, no commitment.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="border-t border-line bg-panel/40">
+    <div class="mx-auto max-w-content px-5 sm:px-8 py-12 flex flex-col md:flex-row gap-8 md:items-center md:justify-between">
+      <div>
+        <a href="#top" class="flex items-center gap-2.5">
+          <span class="grid h-8 w-8 place-items-center rounded-full bg-forest text-paper"><i class="ph ph-fork-knife text-[17px]"></i></span>
+          <span class="font-display text-2xl font-700 text-ink">Savora</span>
+        </a>
+        <p class="mt-3 text-[14px] text-body max-w-xs">The menu, brought to life. Browse, scan, and ask, all from the table.</p>
+      </div>
+      <div class="flex flex-wrap gap-x-10 gap-y-3 text-[14.5px] font-500 text-body">
+        <a href="#menu" class="hover:text-ink transition-colors">Menu</a>
+        <a href="#scan" class="hover:text-ink transition-colors">Scan to order</a>
+        <a href="#ai" class="hover:text-ink transition-colors">Ask AI</a>
+        <a href="#order" class="hover:text-ink transition-colors">For restaurants</a>
+      </div>
+    </div>
+    <div class="border-t border-line">
+      <p class="mx-auto max-w-content px-5 sm:px-8 py-5 text-[13px] text-body/70">Savora, a prototype concept. Built for a quick pitch.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll-reveal via IntersectionObserver (no scroll listeners, batched, perf-safe)
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        els.forEach(function (el) { el.classList.add('in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      els.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>
